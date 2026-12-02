@@ -56,7 +56,7 @@ export function validarCartera(doc) {
       ...(compras.length && !efectivo ? { compras } : {}),
     };
   });
-  return { version: 1, actualizado: new Date().toISOString(), fechasMigradas: true, posiciones };
+  return { version: 1, semilla: CARTERA_INICIAL.semilla, actualizado: new Date().toISOString(), fechasMigradas: true, posiciones };
 }
 
 function mismaClave(a, b) {
@@ -81,7 +81,8 @@ export async function handleCartera(request, env, url) {
 
   if (request.method === 'GET') {
     let doc = await stub.leer();
-    if (!doc) doc = await stub.guardar(validarCartera(CARTERA_INICIAL));
+    // Sin cartera, o guardada con otra versión de la cartera inicial: se pone la de ahora
+    if (!doc || doc.semilla !== CARTERA_INICIAL.semilla) doc = await stub.guardar(validarCartera(CARTERA_INICIAL));
     // Carteras guardadas antes de tener fechas de compra: se toman de la cartera inicial
     const semilla = new Map(CARTERA_INICIAL.posiciones.map((p) => [p.id, p]));
     if (!doc.fechasMigradas) {

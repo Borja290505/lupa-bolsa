@@ -68,7 +68,7 @@ los dos números que te enseña MyInvestor en cada posición (el valor y la gana
 puedes añadir o quitar posiciones. En «Más datos» está el ticker de referencia: en un fondo, un ETF del mismo
 índice; en una acción o ETF, su propio ticker de Yahoo Finance.
 
-La cartera inicial (la de tus capturas del 23/11/2026) está en `src/cartera-inicial.js` y solo se usa la
+La cartera inicial (la de tus capturas del 02/12/2026) está en `src/cartera-inicial.js` y solo se usa la
 primera vez. Si subes el proyecto a GitHub, que el repositorio sea privado.
 
 ## Cómo está hecha
