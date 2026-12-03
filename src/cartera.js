@@ -46,7 +46,7 @@ export function validarCartera(doc) {
     return {
       id, nombre,
       oficial: str(p.oficial, 140),
-      tipo: efectivo ? 'efectivo' : p.tipo === 'accion' ? 'accion' : 'fondo',
+      tipo: efectivo ? 'efectivo' : ['accion', 'cripto'].includes(p.tipo) ? p.tipo : 'fondo',
       grupo: str(p.grupo, 60) || 'Otros',
       isin: str(p.isin, 12).toUpperCase(),
       indice: str(p.indice, 60),

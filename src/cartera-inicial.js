@@ -1,4 +1,5 @@
-/* Cartera inicial: copiada de las capturas de MyInvestor del 02/12/2026 (18:50).
+/* Cartera inicial: capturas de MyInvestor del 02/12/2026 (18:50); XRP de Revolut y
+ * saldo de las cuentas de MyInvestor del 03/12/2026 (17:24).
  *
  * ref.valor  → lo que mostraba MyInvestor ese día
  * invertido  → valor − ganancia/pérdida que mostraba MyInvestor en cada posición
@@ -17,7 +18,7 @@ const AUTO = 'Cartera automatizada';
 
 export default {
   version: 1,
-  semilla: '2026-12-02',
+  semilla: '2026-12-03',
   actualizado: '2026-12-02T17:50:00.000Z',
   posiciones: [
     {
@@ -74,6 +75,16 @@ export default {
       id: 'solaria', compras: ['2026-11-11', '2026-11-18'], nombre: 'Solaria Energía', oficial: 'Solaria Energía y Medio Ambiente',
       tipo: 'accion', grupo: 'Acciones y ETF', isin: 'ES0165386014', indice: '',
       referencia: 'SLR.MC', ref: { valor: 144.05, fecha: '2026-12-02', base: '2026-12-02' }, invertido: 166.62,
+    },
+    {
+      id: 'xrp', nombre: 'XRP', oficial: 'XRP (200 XRP en Revolut)',
+      tipo: 'cripto', grupo: 'Revolut', isin: '', indice: '',
+      referencia: 'XRP-EUR', ref: { valor: 164.02, fecha: '2026-12-03', base: '2026-12-03' }, invertido: 164.15,
+    },
+    {
+      id: 'cuenta-myinvestor', nombre: 'Cuentas MyInvestor', oficial: '',
+      tipo: 'efectivo', grupo: 'Dinero en cuenta', isin: '', indice: '',
+      referencia: '', ref: { valor: 133.72, fecha: '2026-12-03', base: '2026-12-03' }, invertido: 133.72,
     },
   ],
 };

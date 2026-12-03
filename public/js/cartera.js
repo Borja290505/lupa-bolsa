@@ -384,8 +384,8 @@
           h('span', { class: 'pgroup__pnl' }, delta(G.pnl, G.pnlPct))),
         h('ul', { class: 'holds' }, g.items.map((p) => {
           const v = val(p);
-          const today = isCash(p) ? 'Pendiente de invertir' : v.ok ? `${isToday ? 'Hoy' : 'Última sesión'} ${pctS(v.todayPct)}` : 'Sin precio en directo';
-          const kind = isCash(p) ? '' : p.indice || (p.tipo === 'accion' ? 'Acción' : 'Fondo');
+          const today = isCash(p) ? (p.grupo === 'Cartera automatizada' ? 'Pendiente de invertir' : 'Saldo en cuenta') : v.ok ? `${isToday ? 'Hoy' : 'Última sesión'} ${pctS(v.todayPct)}` : 'Sin precio en directo';
+          const kind = isCash(p) ? '' : p.indice || ({ accion: 'Acción', cripto: 'Criptomoneda' }[p.tipo] || 'Fondo');
           return h('li', {}, h('a', { class: 'hold', href: `#p-${encodeURIComponent(p.id)}` },
             h('span', { class: 'hold__name', text: p.nombre }),
             h('span', { class: 'hold__value num', text: eur(v.value) }),
@@ -489,17 +489,17 @@
         h('a', { class: 'back', href: '#cartera' }, '‹ Mi cartera'),
         h('section', { class: 'ptotal' },
           h('h1', { class: 'pdetail__title', text: p.nombre }),
-          h('ul', { class: 'tags' }, ['Pendiente de invertir', p.grupo].map((t) => h('li', { text: t }))),
+          h('ul', { class: 'tags' }, [p.grupo === 'Cartera automatizada' ? 'Pendiente de invertir' : 'Saldo en cuenta', p.grupo].map((t) => h('li', { text: t }))),
           h('p', { class: 'ptotal__value', text: eur(p.ref.valor) })),
         h('dl', { class: 'facts' },
           h('div', { class: 'fact' }, h('dt', { text: 'Peso en tu cartera' }), h('dd', { text: T.value ? `${NF1.format((p.ref.valor / T.value) * 100)} %` : '' })),
           h('div', { class: 'fact' }, h('dt', { text: 'Ajustado con MyInvestor' }), h('dd', { text: `${eur(p.ref.valor)} el ${fmtDayFull(p.ref.fecha)}` }))),
         h('div', { class: 'actions' }, h('a', { class: 'btn btn--ghost', href: '#editar' }, 'Editar')),
-        h('p', { class: 'pnote muted small', text: 'Dinero que espera en tu cartera automatizada. MyInvestor lo invierte cuando llega a 150 € más el 0,5 % del valor de la cartera. No cambia con la bolsa. Cuando se invierta, pon el nuevo valor de cada fondo en Editar.' }));
+        h('p', { class: 'pnote muted small', text: p.grupo === 'Cartera automatizada' ? 'Dinero que espera en tu cartera automatizada. MyInvestor lo invierte cuando llega a 150 € más el 0,5 % del valor de la cartera. No cambia con la bolsa. Cuando se invierta, pon el nuevo valor de cada fondo en Editar.' : 'Dinero en tu cuenta. No cambia con la bolsa. Cuando cambie el saldo, ponlo en Editar.' }));
       return;
     }
     const fondo = p.tipo === 'fondo';
-    const tags = [fondo ? 'Fondo indexado' : 'Acción', p.indice, p.grupo].filter(Boolean);
+    const tags = [fondo ? 'Fondo indexado' : p.tipo === 'cripto' ? 'Criptomoneda' : 'Acción', p.indice, p.grupo].filter(Boolean);
     put(el,
       h('a', { class: 'back', href: '#cartera' }, '‹ Mi cartera'),
       h('section', { class: 'ptotal' },
@@ -540,7 +540,7 @@
     const refName = q?.name || hs?.name || p.referencia;
     put($('#d-facts'),
       fact('Peso en tu cartera', h('span', { class: 'num', text: `${NF1.format(T.value ? (v.value / T.value) * 100 : 0)} %` })),
-      fact('Ajustado con MyInvestor', `${eur(p.ref.valor)} el ${fmtDayFull(p.ref.fecha)}`, p.tipo === 'fondo' && p.ref.base !== p.ref.fecha ? h('small', { text: `Con el valor liquidativo del ${fmtDayFull(p.ref.base)}` }) : null),
+      fact(p.tipo === 'cripto' ? 'Valor que copiaste' : 'Ajustado con MyInvestor', `${eur(p.ref.valor)} el ${fmtDayFull(p.ref.fecha)}`, p.tipo === 'fondo' && p.ref.base !== p.ref.fecha ? h('small', { text: `Con el valor liquidativo del ${fmtDayFull(p.ref.base)}` }) : null),
       fact('Referencia en directo', refName && refName !== p.referencia ? `${refName} (${p.referencia})` : p.referencia, q && isNum(q.price) ? h('small', { text: `${NF2.format(q.price)} ${q.currency === 'EUR' ? '€' : q.currency || ''} (${fmtDayTime(q.time)})` }) : h('small', { text: S.errors[p.referencia] || 'Sin precio' })),
       p.oficial ? fact('Nombre oficial', p.oficial) : null,
       p.isin ? fact('ISIN', h('span', { class: 'num', text: p.isin })) : null,
@@ -571,7 +571,7 @@
       valor.addEventListener('input', calc); pnl.addEventListener('input', calc); calc();
       const nombre = inp('nombre', p.nombre, { maxlength: 80, autocomplete: 'off' });
       const grupo = h('select', { class: 'field__input', name: 'grupo' }, grupos().map((g) => h('option', { value: g, selected: g === p.grupo ? true : null }, g)));
-      const tipo = h('select', { class: 'field__input', name: 'tipo' }, h('option', { value: 'fondo', selected: p.tipo !== 'accion' ? true : null }, 'Fondo'), h('option', { value: 'accion', selected: p.tipo === 'accion' ? true : null }, 'Acción o ETF'), h('option', { value: 'efectivo', selected: p.tipo === 'efectivo' ? true : null }, 'Efectivo'));
+      const tipo = h('select', { class: 'field__input', name: 'tipo' }, h('option', { value: 'fondo', selected: !['accion', 'cripto', 'efectivo'].includes(p.tipo) ? true : null }, 'Fondo'), h('option', { value: 'accion', selected: p.tipo === 'accion' ? true : null }, 'Acción o ETF'), h('option', { value: 'cripto', selected: p.tipo === 'cripto' ? true : null }, 'Criptomoneda'), h('option', { value: 'efectivo', selected: p.tipo === 'efectivo' ? true : null }, 'Efectivo'));
       const referencia = inp('referencia', p.referencia, { maxlength: 24, autocapitalize: 'characters', spellcheck: 'false', autocomplete: 'off' });
       const isin = inp('isin', p.isin, { maxlength: 12, autocapitalize: 'characters', spellcheck: 'false', autocomplete: 'off' });
       const indice = inp('indice', p.indice, { maxlength: 60, autocomplete: 'off' });
